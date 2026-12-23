@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>afterhours lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#f6e9ef;font-family:Poppins,sans-serif;font-size:15px;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:22px 16px 80px}
+.top{text-align:center;color:#f48fb8;font-size:14px}h1{text-align:center;font-size:24px;font-weight:500;margin:2px 0}
+p.s{text-align:center;color:#b998a6;margin:0 0 18px;font-size:13px}
+h2{font-size:13px;font-weight:500;color:#f48fb8;margin:26px 0 8px}h2:before{content:"˚₊‧ ♡  "}h2:after{content:"  ‧₊˚"}
+.card{border:1px solid #3a2530;border-radius:16px;background:#0b0709;padding:14px;margin:8px 0}
+label{display:block;font-size:13px;color:#e6d3db;margin:10px 0 0}
+small,.hint{display:block;font-size:12px;color:#b998a6}
+input,textarea,select{display:block;width:100%;margin-top:5px;padding:10px 12px;font:inherit;font-size:14px;color:#f6e9ef;background:#120c0f;border:1px solid #3a2530;border-radius:12px}
+textarea{resize:vertical}
+input[type=file]{padding:8px}
+button{font:inherit;cursor:pointer;color:#f6e9ef;background:#120c0f;border:1px solid #3a2530;border-radius:14px;min-height:44px;padding:10px 14px}
+button.main{width:100%;background:#f48fb8;border-color:#f48fb8;color:#2b0a19;font-weight:500;margin-top:14px}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row>*{flex:1}
+.tg{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid #24171d;font-size:14px}
+.tg:first-child{border-top:0}.tg input{width:20px;height:20px;margin:0;accent-color:#f48fb8;flex:none}
+.tg.div{color:#f48fb8;font-size:12px;padding-top:14px}
+.out{white-space:pre-wrap;font-size:14px}
+.raw{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+details summary{cursor:pointer;color:#b998a6;font-size:13px;padding:4px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:#d9c4cd;background:#120c0f;border-radius:12px;padding:12px;margin:6px 0 0;max-height:60vh;overflow:auto}
+.err{color:#ff9ab8}
+.tag{font-size:11px;border-radius:99px;padding:2px 9px;background:#2a1520;color:#f48fb8}
+</style></head>
+<body><main>
+<div class="top">˚₊‧ 🌙 ‧₊˚</div><h1>afterhours lab</h1>
+<p class="s">testa o preset direto na proxy, sem ST. a key fica só neste aparelho.</p>
+
+<h2>conexão</h2>
+<div class="card">
+<label>URL da proxy <small>a mesma base que você põe no ST, tipo https://.../v1</small><input id="url" placeholder="https://.../v1" autocomplete="off"></label>
+<label>Key<input id="key" type="password" autocomplete="off"></label>
+<label>Modelo<input id="model" placeholder="log/glm-5.4"></label>
+<label class="tg" style="border:0;padding:10px 0 0"><input type="checkbox" id="remember"> lembrar URL, key e modelo neste aparelho</label>
+<label class="tg" style="border:0;padding:4px 0 0"><input type="checkbox" id="sendReasoning" checked> mandar reasoning_effort do preset <small style="display:inline">(desliga se a proxy reclamar)</small></label>
+</div>
+
+<h2>arquivos</h2>
+<div class="card">
+<label>Preset (.json)<input type="file" id="fPreset" accept=".json,application/json"></label>
+<label>ou escolher um preset salvo<select id="presetPick"><option value="">—</option></select></label>
+<button id="ghPreset" style="width:100%;margin-top:8px">ou carregar o afterhours do GitHub</button>
+<label>Chat exportado do ST (.jsonl)<input type="file" id="fChat" accept=".jsonl,.json,text/plain"></label>
+<button id="clearChat" style="width:100%;margin-top:8px">começar chat vazio</button>
+<details><summary style="cursor:pointer;font-size:13px">ou colar o .jsonl aqui</summary><textarea id="chatPaste" rows="3"></textarea></details>
+<details><summary style="cursor:pointer;font-size:13px">Ficha do bot <small>cola a descrição da ficha (e personalidade/cenário, se quiser)</small></summary><textarea id="card" rows="5"></textarea></details>
+<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="lkSim" checked style="width:auto"> simular a lckyones de verdade <small>(estado muda com os blocos, repetições viram proibidos)</small></label>
+<details><summary style="cursor:pointer;font-size:13px">Texto da lckyones <small>com a simulação ligada: só o começo (Place:, Date:, Time:, Present:) e os seus proibidos em linhas "- "</small></summary><textarea id="lkText" rows="5"></textarea></details>
+<p class="hint" id="lkInfo"></p>
+<label>Sua persona <small>opcional</small><textarea id="persona" rows="3"></textarea></label>
+<div class="row"><label style="margin:0">Nome do bot<input id="cname"></label><label style="margin:0">Seu nome<input id="uname"></label></div>
+<p class="hint" id="chatInfo" style="margin-top:10px"></p>
+</div>
+
+<h2>toggles</h2>
+<div class="card"><div id="toggles"><p class="hint">Carrega o preset pra aparecer aqui.</p></div></div>
+
+<h2>gerar</h2>
+<div class="card">
+<label>Resposta pra <select id="mode"><option value="regen">última mensagem sua (refaz a resposta do bot)</option><option value="next">o chat como está (próxima resposta)</option></select></label>
+<label>Sua mensagem nova <small>opcional: se escrever aqui, ela entra no fim do chat</small><textarea id="extra" rows="3"></textarea></label>
+<details><summary style="cursor:pointer;color:var(--muted,#999);font-size:13px">pôr uma resposta do bot à mão</summary><textarea id="botPaste" rows="3" style="margin-top:6px" placeholder="cola a resposta do bot aqui: entra no chat depois da sua mensagem nova"></textarea><button id="addBot" style="width:100%;margin-top:6px">pôr no chat</button></details>
+<div class="row"><label style="margin:0">Quantas respostas<select id="n"><option>1</option><option selected>2</option><option>3</option></select></label><label style="margin:0">Temperatura<input id="temp" type="number" step="0.05"></label><label style="margin:0">Max tokens<input id="maxt" type="number"></label></div><div class="row"><label style="margin:0">Freq. penalty<input id="fpen" type="number" step="0.05" min="0" max="2" value="0"></label><label style="margin:0">Presence penalty<input id="ppen" type="number" step="0.05" min="0" max="2" value="0"></label></div>
+<div class="row"><label style="margin:0">Cortar o chat em N mensagens<input id="cutN" type="number" min="0"></label><button id="cutBtn" style="margin-top:22px">cortar</button></div>
+<button class="main" id="go">Gerar</button>
+<div class="row"><button id="seePrompt">Ver o prompt</button><button id="dl" disabled>Baixar resultado</button></div>
+<pre id="promptView" hidden></pre>
+</div>
+<div id="results"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const store = { get(k) { try { return localStorage.getItem('ahlab_' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('ahlab_' + k, v); } catch {} }, del(k) { try { localStorage.removeItem('ahlab_' + k); } catch {} } };
+let preset = null, chat = [], enabled = {}, lastRun = null;
+
+// ---------- lembrar conexão ----------
+if (store.get('remember') === '1') { $('remember').checked = true; for (const k of ['url', 'key', 'model']) $(k).value = store.get(k) || ''; }
+function saveConn() {
+  if ($('remember').checked) { store.set('remember', '1'); for (const k of ['url', 'key', 'model']) store.set(k, $(k).value); }
+  else { for (const k of ['remember', 'url', 'key', 'model']) store.del(k); }
+}
+for (const k of ['url', 'key', 'model', 'remember']) $(k).addEventListener('change', saveConn);
+{ const v = store.get('lkSim'); if (v === '0') $('lkSim').checked = false; $('lkSim').addEventListener('change', () => { store.set('lkSim', $('lkSim').checked ? '1' : '0'); lkShow(); }); }
+for (const k of ['card', 'persona', 'cname', 'uname', 'extra', 'lkText']) { const v = store.get(k); if (v) $(k).value = v; $(k).addEventListener('change', () => store.set(k, $(k).value)); }
+
+// ---------- preset ----------
+$('fPreset').addEventListener('change', async e => { const f = e.target.files[0]; if (f) loadPreset(await f.text()); });
+$('ghPreset').addEventListener('click', async () => {
+  try { let r = await fetch('https://api.github.com/repos/canibalis/lckyones/contents/preset/afterhours.json?ref=main', { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-store' }); if (!r.ok) r = await fetch('https://raw.githubusercontent.com/canibalis/lckyones/main/preset/afterhours.json?t=' + Date.now()); loadPreset(await r.text()); }
+  catch { $('toggles').innerHTML = '<p class="err">Não consegui baixar do GitHub.</p>'; }
+});
+(async () => {
+  try {
+    const list = await (await fetch('presets/index.json?t=' + Date.now())).json();
+    $('presetPick').innerHTML = '<option value="">—</option>' + list.map(x => `<option value="${esc(x.file)}">${esc(x.name)}</option>`).join('');
+  } catch { $('presetPick').closest('label').hidden = true; }
+})();
+$('presetPick').addEventListener('change', async () => {
+  const f = $('presetPick').value; if (!f) return;
+  try { loadPreset(await (await fetch('presets/' + f + '?t=' + Date.now())).text()); }
+  catch { $('toggles').innerHTML = '<p class="err">Não consegui baixar esse preset.</p>'; }
+});
+function loadPreset(text) {
+  try { preset = JSON.parse(text); } catch { preset = null; $('toggles').innerHTML = '<p class="err">Esse arquivo não é um preset válido.</p>'; return; }
+  $('temp').value = preset.temperature ?? 1; $('maxt').value = preset.openai_max_tokens ?? 4000;
+  const ord = order(); enabled = {}; for (const o of ord) enabled[o.identifier] = !!o.enabled;
+  const P = byId();
+  $('toggles').innerHTML = ord.map(o => {
+    const p = P[o.identifier]; if (!p) return '';
+    const isDiv = !p.marker && !(p.content || '').trim();
+    if (isDiv && p.identifier !== 'main' && p.identifier !== 'jailbreak') return `<div class="tg div">${esc(p.name || '')}</div>`;
+    return `<label class="tg"><input type="checkbox" data-id="${esc(o.identifier)}" ${o.enabled ? 'checked' : ''}> ${esc(p.name || o.identifier)}${p.marker ? ' <span class="tag">ficha/chat</span>' : ''}</label>`;
+  }).join('');
+  $('toggles').querySelectorAll('input[data-id]').forEach(c => c.addEventListener('change', () => { enabled[c.dataset.id] = c.checked; }));
+}
+const byId = () => Object.fromEntries((preset?.prompts || []).map(p => [p.identifier, p]));
+function order() { const po = preset?.prompt_order || []; return (po.find(x => x.character_id === 100001) || po[0] || { order: [] }).order; }
+
+// ---------- chat ----------
+const BLOCK = /<!--\s*lcky\b[\s\S]*?(?:-->|$)/gi;
+$('fChat').addEventListener('change', async e => { const f = e.target.files[0]; if (f) loadChat(await f.text()); });
+$('chatPaste').addEventListener('change', () => { loadChat($('chatPaste').value); store.set('chatPaste', $('chatPaste').value); });
+{ const v = store.get('chatPaste'); if (v) { $('chatPaste').value = v; setTimeout(() => loadChat(v), 0); } }
+function loadChat(text) {
+  const lines = String(text).split('\n').map(l => l.trim()).filter(Boolean);
+  chat = [];
+  for (const l of lines) { try { const m = JSON.parse(l); if (typeof m.mes === 'string' && 'is_user' in m) chat.push(m); } catch {} }
+  const u = chat.find(m => m.is_user), c = chat.find(m => !m.is_user && !m.is_system);
+  if (u && !$('uname').value) $('uname').value = u.name; if (c && !$('cname').value) $('cname').value = c.name;
+  $('chatInfo').textContent = chat.length ? `${chat.length} mensagens carregadas.` : 'Não achei mensagens nesse arquivo.';
+}
+
+
+// ---------- lckyones simulada (mesma lógica da extensão) ----------
+const LK_REMIND = '[OOC: end this reply with the hidden <!--lcky ... --> block from <update_block>, only the lines that changed.]';
+const LK_DEFAULT_BANS = ['a beat', 'jaw tightened', 'jaw tightens', 'something shifted', 'the air between them', "let out a breath he didn't know", "let out a breath she didn't know", 'a ghost of a smile', 'eyes darkened', 'voice low and rough', 'barely above a whisper', 'sent a shiver down', 'electricity', 'a dangerous glint', 'predatory', 'mine', "you're mine", 'look at me', 'say it', "something he couldn't name", "something she couldn't name", 'the weight of', "it wasn't", 'not unkindly'];
+const LKB = /<!--\s*lcky\b([\s\S]*?)(?:-->|$)/gi;
+const lkEmpty = () => ({ place: '', date: '', time: '', present: '', wear: {}, rel: {}, truths: {} });
+function lkApply(st, body) {
+  for (const raw of String(body).split('\n')) {
+    const l = raw.trim().replace(/^[-*•]\s*/, ''); if (!l) continue; let m;
+    if ((m = l.match(/^place\s*:\s*(.+)$/i))) st.place = m[1].trim();
+    else if ((m = l.match(/^date\s*:\s*(.+)$/i))) st.date = m[1].trim();
+    else if ((m = l.match(/^time\s*:\s*(.+)$/i))) st.time = m[1].trim();
+    else if ((m = l.match(/^present(?:\s+right\s+now)?\s*:\s*(.+)$/i))) st.present = m[1].trim();
+    else if ((m = l.match(/^wear(?:s|ing)?\s+(.+?)\s*:\s*(.+)$/i))) { if (m[2].trim() === '-') delete st.wear[m[1].trim()]; else st.wear[m[1].trim()] = m[2].trim(); }
+    else if ((m = l.match(/^rel\s+(.+?)\s*(?:>|->|→)\s*(.+?)\s*:\s*(.+)$/i))) st.rel[`${m[1].trim()} > ${m[2].trim()}`] = m[3].trim();
+    else if ((m = l.match(/^secret\s+([\w-]+)\s*:\s*(.+)$/i))) { const t = st.truths[m[1]] ??= { text: '', clues: [], revealed: false }; t.text = m[2].trim(); }
+    else if ((m = l.match(/^clue\s+([\w-]+)\s*:\s*(.+)$/i))) { const t = st.truths[m[1]]; if (t && !t.clues.includes(m[2].trim())) t.clues.push(m[2].trim()); }
+    else if ((m = l.match(/^reveal(?:ed)?\s+([\w-]+)/i))) { if (st.truths[m[1]]) st.truths[m[1]].revealed = true; }
+    else if ((m = l.match(/^drop\s+([\w-]+)/i))) delete st.truths[m[1]];
+  }
+}
+function lkSeed() {
+  const t = $('lkText').value; const st = lkEmpty(); const bans = [];
+  const nv = t.match(/<never_use>([\s\S]*?)<\/never_use>/i); const banSrc = nv ? nv[1] : t.replace(/<update_block>[\s\S]*?<\/update_block>/i, '');
+  for (const l of t.replace(/<update_block>[\s\S]*?<\/update_block>/i, '').split('\n')) if (/^\s*(place|date|time|present(\s+right\s+now)?)\s*:/i.test(l)) lkApply(st, l);
+  for (const l of banSrc.split('\n')) { const m = l.match(/^\s*-\s+(.+)$/); if (m) bans.push(m[1].trim()); }
+  return { st, bans };
+}
+function lkState() {
+  const { st } = lkSeed(); let n = 0;
+  for (const m of chat) if (!m.is_user && !m.is_system) { LKB.lastIndex = 0; let b; while ((b = LKB.exec(m.mes || ''))) { lkApply(st, b[1]); n++; } }
+  return { st, n };
+}
+const LK_STOP = new Set('the a an and or but of to in on at for with as by from his her their its he she they it i you we me him them my your our was were is are be been had has have do did not no that this then than so just into out up down over back again there here what who when where how all one some any if like would could should can will'.split(' '));
+function lkLearned() {
+  const msgs = chat.filter(m => !m.is_user && !m.is_system).slice(-20); if (msgs.length < 4) return [];
+  const names = [$('cname').value, $('uname').value].join(' ').toLowerCase().split(/\s+/).filter(Boolean); const nameSet = new Set(names);
+  const words = msgs.map(m => String(m.mes).replace(LKB, '').replace(/<[^>]+>/g, ' ').toLowerCase().replace(/[“”"]/g, ' ').replace(/[.!?…;:\n]+/g, ' zzbrk ').match(/[a-z']+/g) || []);
+  const seen = new Map();
+  words.forEach((w, mi) => { const local = new Set(); for (let i = 0; i + 3 <= w.length; i++) { const g = w.slice(i, i + 3); if (!g.includes('zzbrk')) local.add(g.join(' ')); } for (const g of local) { const x = seen.get(g) || new Set(); x.add(mi); seen.set(g, x); } });
+  const rep = g => (seen.get(g)?.size || 0) >= 3; const out = [];
+  for (let mi = words.length - 1; mi >= 0 && out.length < 12; mi--) {
+    const w = words[mi]; let i = 0;
+    while (i + 3 <= w.length && out.length < 12) {
+      if (!rep(w.slice(i, i + 3).join(' '))) { i++; continue; }
+      let j = i + 3; while (j < w.length && rep(w.slice(j - 2, j + 1).join(' '))) j++;
+      let run = w.slice(i, j); while (run.length && LK_STOP.has(run[0])) run.shift(); while (run.length && LK_STOP.has(run[run.length - 1])) run.pop();
+      const content = run.filter(x => !LK_STOP.has(x) && !nameSet.has(x)); const phrase = run.slice(0, 8).join(' ');
+      if (run.length >= 2 && content.length >= 2 && !out.some(o => o.includes(phrase) || phrase.includes(o))) out.push(phrase);
+      i = j;
+    }
+  }
+  return out;
+}
+function lkPrompt() {
+  const { st } = lkState(); const { bans } = lkSeed(); const parts = []; const lines = [];
+  if (st.place) lines.push(`Place: ${st.place}`); if (st.date) lines.push(`Date: ${st.date}`); if (st.time) lines.push(`Time: ${st.time}`); if (st.present) lines.push(`Present right now: ${st.present}`);
+  const w = Object.entries(st.wear); if (w.length) lines.push('Wearing:\n' + w.map(([k, v]) => `- ${k}: ${v}`).join('\n'));
+  if (lines.length) parts.push(`<scene_state>\nWhere things stood when the last reply ended. If {{user}}'s new message skips ahead in time or moves somewhere else, follow the message, not this, and update place, date and time in the block. Every day, month or season mentioned in the story has to agree with the date here.${st.date ? '' : ' No date yet: pick one that fits the story (season, holidays, weather already mentioned) and write it in the block.'}\n${lines.join('\n')}\n</scene_state>`);
+  const r = Object.entries(st.rel); if (r.length) parts.push(`<relationships>\nHow each character currently sees the other. Let this show in behaviour, never state it:\n${r.map(([k, v]) => `- ${k}: ${v}`).join('\n')}\n</relationships>`);
+  const t = Object.entries(st.truths); const open = t.filter(([, x]) => !x.revealed), known = t.filter(([, x]) => x.revealed);
+  let tx = `<hidden_truths>\nSecrets about the world and side characters, never about {{user}}'s own backstory or motives. Keep them consistent. Don't reveal one until the story has earned it; plant small clues instead, without pointing at them.`;
+  tx += open.length ? '\n' + open.map(([id, x]) => `- [${id}] ${x.text}${x.clues.length ? ` (clues already planted: ${x.clues.join('; ')})` : ''}`).join('\n') : '\nNone yet: create two or three that fit this story.';
+  if (known.length) tx += '\nAlready revealed, now known on the page: ' + known.map(([, x]) => x.text).join('; ');
+  parts.push(tx + '\n</hidden_truths>');
+  const all = [...new Set([...lkLearned(), ...LK_DEFAULT_BANS])];
+  parts.push(`<overused>\nThese phrases and images are worn out in this chat. Don't use them or close variants:\n${all.map(x => `"${x}"`).join(', ')}\n</overused>`);
+  if (bans.length) parts.push(`<never_use>\nThe user has banned these from this story. Not in narration, dialogue, thoughts or texts, not as a variant or a synonym, not even once (a banned number stays banned in any phrase):\n${bans.map(x => `- ${x}`).join('\n')}\n</never_use>`);
+  const fmt = ['place: <where>', 'date: <weekday, day month>', 'time: <clock time>', 'present: <who is physically there>', 'wear <Name>: <what they have on>', 'rel <Name> > <Name>: <how the first sees the second now, a few words>', 'secret <short-id>: <new hidden truth>', 'clue <short-id>: <clue planted in this reply>', 'reveal <short-id>'];
+  parts.push(`<update_block>\nAfter the story, at the very end of your reply, add this hidden block with ONLY the lines that changed in this reply (skip unchanged ones). Time almost always moves, so the block is almost always needed; leave it out only if truly nothing changed:\n<!--lcky\n${fmt.join('\n')}\n-->\nInside the block, write arrows as a single ">" and never write "-->" or "<!--". One line per fact, nothing else.\nNever mention the block in the story.\n</update_block>`);
+  return parts.join('\n\n');
+}
+function lkShow() {
+  if (!$('lkSim').checked) { $('lkInfo').textContent = ''; return; }
+  const { st, n } = lkState();
+  $('lkInfo').textContent = `lckyones: ${n} bloco(s) no chat · ${[st.place, st.date, st.time].filter(Boolean).join(' · ') || 'sem estado ainda'}`;
+}
+
+// ---------- macros (como o ST) ----------
+function macros(t, vars) {
+  const C = $('cname').value || 'Char', U = $('uname').value || 'User';
+  let s = String(t ?? ''), prev;
+  do {
+    prev = s;
+    s = s.replace(/\{\{char\}\}/gi, C).replace(/\{\{user\}\}/gi, U).replace(/\{\{\s*\/\/[\s\S]*?\}\}/g, '')
+      .replace(/\{\{group\}\}/gi, C).replace(/\{\{lastUserMessage\}\}/gi, () => lastUser())
+      .replace(/\{\{set(?:global)?var::([^:}]+)::([\s\S]*?)\}\}/gi, (_, k, v) => { vars[k.trim()] = v.trim(); return ''; })
+      .replace(/\{\{get(?:global)?var::([^}]+)\}\}/gi, (_, k) => vars[k.trim()] ?? '')
+      .replace(/\{\{random::([\s\S]*?)\}\}/gi, (_, a) => { const o = a.split('::'); return o[Math.floor(Math.random() * o.length)]; })
+      .replace(/\{\{char\}\}/gi, C).replace(/\{\{user\}\}/gi, U);
+  } while (s !== prev);
+  if (s.includes('{{trim}}')) s = s.replace(/\s*\{\{trim\}\}\s*/g, '');
+  return s;
+}
+
+// ---------- montar o prompt ----------
+function lastUser() { const h = history(); return [...h].reverse().find(m => m.role === 'user')?.content || ''; }
+function history() {
+  let h = chat.filter(m => !m.is_system && (m.mes || '').trim());
+  if ($('mode').value === 'regen') { while (h.length && !h[h.length - 1].is_user) h = h.slice(0, -1); }
+  h = h.map(m => ({ role: m.is_user ? 'user' : 'assistant', content: String(m.mes).replace(BLOCK, '').trim() }));
+  const x = $('extra').value.trim(); if (x) h.push({ role: 'user', content: x });
+  return h;
+}
+function build() {
+  if (!preset) throw new Error('Carrega o preset primeiro.');
+  const P = byId(), vars = {}, msgs = [], inchat = [];
+  const card = $('card').value.trim(), persona = $('persona').value.trim();
+  for (const o of order()) {
+    if (!enabled[o.identifier]) continue;
+    const p = P[o.identifier]; if (!p) continue;
+    if (p.marker) {
+      if (o.identifier === 'chatHistory') msgs.push({ __history: true });
+      else if (o.identifier === 'charDescription' && card) msgs.push({ role: 'system', content: macros(card, vars) });
+      else if (o.identifier === 'personaDescription' && persona) msgs.push({ role: 'system', content: macros(persona, vars) });
+      continue;
+    }
+    if (p.injection_position === 1) { inchat.push(p); continue; }
+    const c = macros(p.content, vars); if (!c.trim()) continue;
+    msgs.push({ role: p.role || 'system', content: c });
+  }
+  let h = history();
+  // injeções no chat (depth contado do fim)
+  const ins = inchat.map((p, i) => ({ p, i, d: Math.min(p.injection_depth ?? 4, h.length) })).sort((a, b) => b.d - a.d || a.i - b.i);
+  const at = d => ins.filter(x => x.d === d).map(x => ({ role: x.p.role || 'system', content: macros(x.p.content, vars) })).filter(m => m.content.trim());
+  const out = [];
+  for (let k = 0; k < h.length; k++) { out.push(...at(h.length - k)); out.push(h[k]); }
+  out.push(...at(0));
+  h = out;
+  const sim = $('lkSim').checked;
+  const lk = sim ? lkPrompt() : $('lkText').value.trim();
+  if (lk) { let li = h.findLastIndex(m => m.role === 'user'); if (li < 0) li = h.length; h.splice(li, 0, { role: 'system', content: macros(lk, vars) }); }
+  if (sim && lk) { const u = h.findLastIndex(m => m.role === 'user'); if (u >= 0) h[u] = { ...h[u], content: h[u].content + '\n\n' + LK_REMIND }; }
+  const final = []; for (const m of msgs) { if (m.__history) final.push(...h); else final.push(m); }
+  return final;
+}
+$('seePrompt').addEventListener('click', () => {
+  const v = $('promptView');
+  if (!v.hidden) { v.hidden = true; return; }
+  try { v.textContent = build().map(m => `[${m.role}]\n${m.content}`).join('\n\n'); } catch (e) { v.textContent = e.message; }
+  v.hidden = false;
+});
+
+// ---------- gerar ----------
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function split(content, reasoning) {
+  let think = reasoning || '', text = content || '';
+  const m = text.match(/<think(?:ing)?>([\s\S]*?)<\/think(?:ing)?>/i);
+  if (m) { think = (think ? think + '\n' : '') + m[1].trim(); text = text.replace(m[0], ''); }
+  return { think: think.trim(), text: text.replace(BLOCK, '').replace(/^[ \t]*--+>[ \t]*$/gm, '').replace(/<\/?(?:reply|response|story)>\s*$/i, '').trim(), block: (content || '').match(BLOCK)?.join('\n') || '' };
+}
+async function one(messages) {
+  const base = $('url').value.trim().replace(/\/+$/, '').replace(/\/chat\/completions$/, '');
+  const body = { model: $('model').value.trim(), messages, temperature: Number($('temp').value) || 1, max_tokens: Number($('maxt').value) || 4000, stream: false };
+  if (preset.top_p != null) body.top_p = preset.top_p;
+  const fp = Number($('fpen').value) || 0, pp = Number($('ppen').value) || 0; if (fp) body.frequency_penalty = fp; if (pp) body.presence_penalty = pp;
+  if ($('sendReasoning').checked && preset.reasoning_effort) body.reasoning_effort = preset.reasoning_effort;
+  const r = await fetch(base + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + $('key').value.trim() }, body: JSON.stringify(body) });
+  const raw = await r.text(); let j; try { j = JSON.parse(raw); } catch { throw new Error(`HTTP ${r.status}: ${raw.slice(0, 300)}`); }
+  if (!r.ok || j.error) throw new Error(`HTTP ${r.status}: ${JSON.stringify(j.error || j).slice(0, 300)}`);
+  const msg = j.choices?.[0]?.message || {};
+  return split(msg.content, msg.reasoning_content || msg.reasoning);
+}
+$('go').addEventListener('click', async () => {
+  const res = $('results');
+  let messages; try { messages = build(); } catch (e) { res.innerHTML = `<div class="card err">${esc(e.message)}</div>`; return; }
+  if (!$('url').value.trim() || !$('model').value.trim()) { res.innerHTML = '<div class="card err">Falta a URL ou o modelo.</div>'; return; }
+  const n = Number($('n').value);
+  $('go').disabled = true; $('go').textContent = 'Gerando…';
+  res.querySelectorAll('[id^=r]').forEach(x => x.removeAttribute('id'));
+  res.insertAdjacentHTML('afterbegin', Array.from({ length: n }, (_, i) => `<div class="card" id="r${i}"><small>resposta ${i + 1}</small><p class="hint">esperando…</p></div>`).join(''));
+  const P = byId();
+  lastRun = { when: new Date().toLocaleString('pt-BR'), model: $('model').value, mode: $('mode').value, extra: $('extra').value.trim(),
+    on: order().filter(o => enabled[o.identifier] && P[o.identifier] && !P[o.identifier].marker && (P[o.identifier].content || '').trim()).map(o => P[o.identifier].name),
+    lastUser: [...messages].reverse().find(m => m.role === 'user' && !/^\[|^</.test(m.content))?.content || '', outs: [] }; runs.push(lastRun);
+  await Promise.all(Array.from({ length: n }, async (_, i) => {
+    const box = $('r' + i);
+    try {
+      const o = await one(messages); lastRun.outs[i] = o;
+      box.innerHTML = `<small>resposta ${i + 1} · ${o.text.split(/\s+/).filter(Boolean).length} palavras</small>${o.think ? `<details><summary>thinking</summary><pre>${esc(o.think)}</pre></details>` : ''}<div class="out">${esc(o.text)}</div><div class="raw">${esc(JSON.stringify(o.text))}</div><button class="useit" data-r="${runs.length - 1}" data-i="${i}" style="width:100%;margin-top:8px">usar essa no chat</button>${o.block ? `<details><summary>bloco da lckyones</summary><pre>${esc(o.block)}</pre></details>` : ''}`;
+    } catch (e) {
+      lastRun.outs[i] = { error: e.message };
+      const cors = e instanceof TypeError ? '<br><small>Provavelmente a proxy não aceita chamada direto do navegador (CORS). Nesse caso esse teste não funciona com ela.</small>' : '';
+      box.innerHTML = `<small>resposta ${i + 1}</small><p class="err">${esc(e.message)}</p>${cors}`;
+    }
+  }));
+  $('go').disabled = false; $('go').textContent = 'Gerar'; $('dl').disabled = false;
+});
+let runs = [];
+$('cutBtn').addEventListener('click', () => { const n = Math.max(0, Number($('cutN').value) || 0); chat = chat.slice(0, n); const txt = chat.map(m => JSON.stringify({ name: m.name, is_user: !!m.is_user, mes: m.mes })).join('\n'); $('chatPaste').value = txt; store.set('chatPaste', txt); $('chatInfo').textContent = `${chat.length} mensagens carregadas.`; lkShow(); });
+$('clearChat').addEventListener('click', () => { chat = []; $('chatPaste').value = ''; store.set('chatPaste', ''); $('extra').value = ''; store.set('extra', ''); $('mode').value = 'next'; $('chatInfo').textContent = '0 mensagens carregadas.'; $('results').innerHTML = ''; });
+$('addBot').addEventListener('click', () => {
+  const t = $('botPaste').value.trim(); if (!t) return;
+  const C = $('cname').value || 'Char', U = $('uname').value || 'User', x = $('extra').value.trim();
+  if (x) chat.push({ name: U, is_user: true, mes: x });
+  chat.push({ name: C, is_user: false, mes: t });
+  const txt = chat.map(m => JSON.stringify({ name: m.name, is_user: !!m.is_user, mes: m.mes })).join('\n');
+  $('chatPaste').value = txt; store.set('chatPaste', txt);
+  $('extra').value = ''; store.set('extra', ''); $('botPaste').value = ''; $('mode').value = 'next';
+  $('chatInfo').textContent = `${chat.length} mensagens carregadas.`; lkShow();
+});
+$('results').addEventListener('click', e => {
+  const b = e.target.closest('.useit'); if (!b || !lastRun) return;
+  const run = runs[+b.dataset.r] || lastRun; const o = run.outs[+b.dataset.i]; if (!o || o.error) return;
+  const C = $('cname').value || 'Char', U = $('uname').value || 'User';
+  if ($('mode').value === 'regen') { while (chat.length && !chat[chat.length - 1].is_user) chat.pop(); }
+  if (run.extra) chat.push({ name: U, is_user: true, mes: run.extra });
+  chat.push({ name: C, is_user: false, mes: o.text + (o.block ? '\n\n' + o.block : '') });
+  const txt = chat.map(m => JSON.stringify({ name: m.name, is_user: !!m.is_user, mes: m.mes })).join('\n');
+  $('chatPaste').value = txt; store.set('chatPaste', txt);
+  $('extra').value = ''; store.set('extra', ''); $('mode').value = 'next'; runs.forEach(x => x.extra = ''); document.querySelectorAll('.useit').forEach(x => x.disabled = true);
+  $('chatInfo').textContent = `${chat.length} mensagens carregadas.`; lkShow();
+  b.textContent = 'entrou no chat ✓'; b.disabled = true;
+});
+$('dl').addEventListener('click', () => {
+  if (!lastRun) return;
+  const r = lastRun;
+  const txt = `afterhours lab · ${r.when}\nmodelo: ${r.model}\nmodo: ${r.mode}\n\ntoggles ligados:\n${r.on.map(x => '- ' + x).join('\n')}\n\nmensagem respondida:\n${r.extra || r.lastUser}\n\n` +
+    r.outs.map((o, i) => `===== resposta ${i + 1} =====\n` + (o.error ? 'ERRO: ' + o.error : `${o.think ? '--- thinking ---\n' + o.think + '\n--- resposta ---\n' : ''}${o.text}${o.block ? '\n--- bloco ---\n' + o.block : ''}`)).join('\n\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
+  a.download = 'afterhours-teste.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+</script>
+</body></html>

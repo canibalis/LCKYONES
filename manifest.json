@@ -1,0 +1,12 @@
+{
+    "display_name": "lckyones",
+    "loading_order": 100,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "canibalis",
+    "version": "4.5.0",
+    "homePage": "https://github.com/canibalis/lckyones",
+    "auto_update": true
+}
