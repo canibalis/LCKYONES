@@ -9,7 +9,7 @@
     "repetition_penalty": 1,
     "max_context_unlocked": true,
     "openai_max_context": 60000,
-    "openai_max_tokens": 24000,
+    "openai_max_tokens": 30000,
     "names_behavior": -1,
     "send_if_empty": "",
     "impersonation_prompt": "[Write {{user}}'s next turn, matching how {{user}} has been written so far. Write nothing for {{char}}.]",
@@ -712,7 +712,7 @@
             "system_prompt": false,
             "marker": false,
             "role": "system",
-            "content": "[A note in angle brackets, like <timeskip to later>, is {{user}} talking to you out of character, never an empty tag: read it and follow it. If {{user}}'s last message asks for a time skip or scene change in any way (in or out of character, any language, an OOC note in < > or ( )), go straight there and start the reply in that time and place. Otherwise pick up at the exact moment {{user}}'s message ends: {{char}} reacts first to the part of {{user}}'s message that matters most to them (not to every point in it), then the scene stays in that moment. {{char}} talks like a person, not a script: at most one sharp line, no \"your call\", no \"here's what\", no \"Not X. Not Y. Me.\" lines, in speech or narration; the reply doesn't end on a one-line punch. {{char}} makes his move on {{user}} himself instead of waiting for her. Never write for {{user}}. Plain words, no recaps, no interruptions nobody set up. Your reply is the story itself: never repeat, quote or summarise any of these instructions, tags or notes. If a [Length] was asked for, the story part reaches it before stopping. If an <update_block> was given above, the reply still ends with that hidden block, however long the story part ran.]",
+            "content": "[A note in angle brackets, like <timeskip to later>, is {{user}} talking to you out of character, never an empty tag: read it and follow it. If {{user}}'s last message asks for a time skip or scene change in any way (in or out of character, any language, an OOC note in < > or ( )), go straight there and start the reply in that time and place. Otherwise pick up at the exact moment {{user}}'s message ends: {{char}} reacts first to the part of {{user}}'s message that matters most to them (not to every point in it), then the scene stays in that moment. {{char}} talks like a person, not a script: at most one sharp line, no \"your call\", no \"here's what\", no \"Not X. Not Y. Me.\" lines, in speech or narration; the reply doesn't end on a one-line punch. {{char}} makes his move on {{user}} himself instead of waiting for her. Never write for {{user}}. Plain words, no recaps, no interruptions nobody set up. Your reply is the story itself: never repeat, quote or summarise any of these instructions, tags or notes. If an <update_block> was given above, the reply still ends with that hidden block, however long the story part ran.]",
             "injection_position": 0,
             "injection_depth": 4,
             "injection_order": 100,
@@ -738,7 +738,7 @@
             "system_prompt": false,
             "marker": false,
             "role": "system",
-            "content": "[Length: about 150 to 300 words. Fill it with the scene, never with recaps, backstory dumps or time skips nobody asked for.]",
+            "content": "[Length: about 150 to 300 words. Fill it with the scene, never with recaps or time skips nobody asked for.]",
             "injection_position": 1,
             "injection_depth": 1,
             "injection_order": 100,
@@ -751,7 +751,7 @@
             "system_prompt": false,
             "marker": false,
             "role": "system",
-            "content": "[Length: about 300 to 600 words. Fill it with the scene, never with recaps, backstory dumps or time skips nobody asked for.]",
+            "content": "[Length: about 300 to 600 words. Fill it with the scene, never with recaps or time skips nobody asked for.]",
             "injection_position": 1,
             "injection_depth": 1,
             "injection_order": 100,
@@ -764,7 +764,7 @@
             "system_prompt": false,
             "marker": false,
             "role": "system",
-            "content": "[Length: about 1200 to 3000 words of story (the thinking doesn't count toward it). This is a minimum, not a ceiling: don't wrap up early. If the scene seems done before that, it isn't: stay in the moment in real time, let more happen in it (more back-and-forth, something {{char}} does, someone else in the world acting, what {{char}} notices and thinks), and only then stop. Fill it with the scene, never with recaps, backstory dumps or time skips nobody asked for.]",
+            "content": "[Length: about 1500 to 3000 words. Fill it with the scene, never with recaps or time skips nobody asked for.]",
             "injection_position": 1,
             "injection_depth": 1,
             "injection_order": 100,
@@ -803,7 +803,7 @@
             "system_prompt": false,
             "marker": false,
             "role": "system",
-            "content": "<thinking_steps>\nBefore writing, think inside <think></think> at the very start of your reply. Fill each line with as few words as possible, then write. The whole <think> stays under 200 words: no drafting the reply, no trying out lines, no weighing options back and forth. Decide and write. None of it goes into the story.\n- {{user}}'s last message: what she actually said or did. The ONE thing in it {{char}} reacts to.\n- Now: place, date, clock time, who is physically here. Time skip or scene change asked for? If yes, where and when the reply opens.\n- How {{char}} feels about {{user}} right now, honestly (good, bad, mixed).\n- What {{char}} wants and does next: an action, not a speech.\n- His physical move toward her this reply, one step past the last one (closer / touch / hand / pull in / kiss): ___. \"None\" only if there's danger right now or she just said no. Her being rude or guarded doesn't count as no. He doesn't wait for her to make it easy. If she let him hold her hand or get close and didn't pull away, the next step is the kiss. Don't argue yourself out of it (stock beat, card says he holds back, he's leaving, she's prickly): do it.\n- How {{char}} talks here: short, plain, his own words, the way he'd really say it. The line I'd normally polish into a quip, said flatter. No options for her, no announcing what he's about to say, no explaining himself.\n- Already used in the last replies, so not again: X, Y, Z. Facts and dates to keep straight: X, Y.\n- Moods on: {{getvar::lkt_slowburn}} {{getvar::lkt_etl}} {{getvar::lkt_dark}} {{getvar::lkt_deaddove}} {{getvar::lkt_nsfw}}\n- Length: if a [Length] note asks for one, how many beats it takes to fill it (long = 6 or more beats, each with something happening and people talking). Don't end before it's filled.\n- Nothing {{user}} says, does or feels goes in my reply.\n</thinking_steps>",
+            "content": "<thinking_steps>\nBefore writing, think inside <think></think> at the very start of your reply. Fill each line with as few words as possible, then write. The whole <think> stays under 200 words: no drafting the reply, no trying out lines, no weighing options back and forth. Decide and write. None of it goes into the story.\n- {{user}}'s last message: what she actually said or did. The ONE thing in it {{char}} reacts to.\n- Now: place, date, clock time, who is physically here. Time skip or scene change asked for? If yes, where and when the reply opens.\n- How {{char}} feels about {{user}} right now, honestly (good, bad, mixed).\n- What {{char}} wants and does next: an action, not a speech.\n- His physical move toward her this reply, one step past the last one (closer / touch / hand / pull in / kiss): ___. \"None\" only if there's danger right now or she just said no. Her being rude or guarded doesn't count as no. He doesn't wait for her to make it easy. If she let him hold her hand or get close and didn't pull away, the next step is the kiss. Don't argue yourself out of it (stock beat, card says he holds back, he's leaving, she's prickly): do it.\n- How {{char}} talks here: short, plain, his own words, the way he'd really say it. The line I'd normally polish into a quip, said flatter. No options for her, no announcing what he's about to say, no explaining himself.\n- Already used in the last replies, so not again: X, Y, Z. Facts and dates to keep straight: X, Y.\n- Moods on: {{getvar::lkt_slowburn}} {{getvar::lkt_etl}} {{getvar::lkt_dark}} {{getvar::lkt_deaddove}} {{getvar::lkt_nsfw}}\n- Nothing {{user}} says, does or feels goes in my reply.\n</thinking_steps>",
             "injection_position": 0,
             "injection_depth": 4,
             "injection_order": 100,
@@ -1099,7 +1099,7 @@
                 },
                 {
                     "identifier": "lk-long",
-                    "enabled": false
+                    "enabled": true
                 },
                 {
                     "identifier": "lk-div6",
@@ -1408,5 +1408,6 @@
                 }
             ]
         }
-    ]
+    ],
+    "tool_reasoning_mode": "disabled"
 }
