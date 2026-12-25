@@ -66,9 +66,9 @@ function S() {
 }
 function M() {
     const md = ctx().chatMetadata;
-    if (!md) return { edits: [], dismissed: [], twist: '', bans: '' };
+    if (!md) return { edits: [], dismissed: [], gone: [], twist: '', bans: '' };
     const m = md[KEY] ??= {};
-    m.edits ??= []; m.dismissed ??= []; m.twist ??= ''; m.sinceTwist ??= 0; m.bans ??= '';
+    m.edits ??= []; m.dismissed ??= []; m.gone ??= []; m.twist ??= ''; m.sinceTwist ??= 0; m.bans ??= '';
     return m;
 }
 const save = () => ctx().saveSettingsDebounced();
@@ -107,8 +107,20 @@ function stateAt(upTo) {
         if (!msg.is_user && !msg.is_system) for (const b of blocksOf(msg.mes)) applyLines(st, b);
         const ed = byKey.get(msgKey(msg));
         if (ed) st = structuredClone(ed.state);
+        dropGone(st, i);
     }
+    dropGone(st, Infinity);
     return st;
+}
+// Secrets the user deleted stay deleted: the old blocks that created them are ignored,
+// and the same secret written again later (same text) is dropped too.
+const norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+function dropGone(st, i) {
+    for (const g of M().gone) {
+        for (const [id, t] of Object.entries(st.truths)) {
+            if ((id === g.id && i < g.at) || (g.text && norm(t.text) === g.text)) delete st.truths[id];
+        }
+    }
 }
 const msgKey = msg => msg ? `${msg.send_date || ''}|${msg.swipe_id ?? 0}` : 'start';
 // The block goes at the end of the reply. If the model writes "-->" mid-text (an arrow) or forgets to close it,
@@ -221,7 +233,9 @@ function promptText() {
         const open = t.filter(([, x]) => !x.revealed), known = t.filter(([, x]) => x.revealed);
         let txt = `<hidden_truths>\nSecrets about the world and side characters, never about {{user}}'s own backstory or motives. Keep them consistent. Don't reveal one until the story has earned it; plant small clues instead, without pointing at them.`;
         if (open.length) txt += '\n' + open.map(([id, x]) => `- [${id}] ${x.text}${x.clues.length ? ` (clues already planted: ${x.clues.join('; ')})` : ''}`).join('\n');
+        else if (M().gone.length) txt += '\nNone right now. Only add a new one if the story clearly calls for it.';
         else txt += '\nNone yet: create two or three that fit this story.';
+        if (M().gone.length) txt += '\nThe user threw these out. Never bring them back, as a secret or in the story: ' + M().gone.map(g => g.orig || g.text).join('; ');
         if (known.length) txt += '\nAlready revealed, now known on the page: ' + known.map(([, x]) => x.text).join('; ');
         parts.push(txt + '\n</hidden_truths>');
     }
@@ -262,7 +276,7 @@ function onPrompt(data) {
     const u = chat.findLastIndex(m => m.role === 'user');
     if (text.includes('<update_block>') && u >= 0 && typeof chat[u].content === 'string') chat[u].content += `\n\n${REMIND}`;
 }
-const REMIND = '[OOC: end this reply with the hidden <!--lcky ... --> block from <update_block>, only the lines that changed.]';
+const REMIND = '[OOC: write the whole reply at its full asked length first. Only after the story is finished, add the hidden <!--lcky ... --> block from <update_block> with the lines that changed. The block is not a reason to stop early.]';
 
 /* ---------------- protection for your character ---------------- */
 const SAY = 'said|says|asked|asks|replied|replies|whispered|whispers|muttered|mutters|murmured|murmurs|snapped|snaps|added|answered|shouted|laughed|sighed|breathed|hissed|teased|admitted|told|called|yelled|offered|groaned|moaned|purred|mumbled|insisted|repeated|continued|joked|lied|pleaded|begged|demanded|croaked|whimpered|gasped|stammered|stuttered|scoffed|huffed|grumbled|countered';
@@ -408,12 +422,20 @@ async function onClick(e) {
     if (b.hasAttribute('data-twist')) { draft = readForm(); m.twist = pickTwist(); saveMeta(); return render(); }
     if (b.hasAttribute('data-untwist')) { draft = readForm(); m.twist = ''; saveMeta(); return render(); }
     if (b.dataset.reveal) { draft = readForm(); const t = draft.truths[b.dataset.reveal]; if (t) t.revealed = !t.revealed; return render(); }
-    if (b.dataset.drop) { draft = readForm(); delete draft.truths[b.dataset.drop]; return render(); }
-    if (b.hasAttribute('data-add')) { draft = readForm(); let n = 1; while (draft.truths['s' + n]) n++; draft.truths['s' + n] = { text: '', clues: [], revealed: false }; return render(); }
+    if (b.dataset.drop) {
+        draft = readForm(); const id = b.dataset.drop; const t = draft.truths[id];
+        if (t) {
+            m.gone = m.gone.filter(g => g.id !== id);
+            m.gone.push({ id, text: norm(t.text), orig: t.text, at: (ctx().chat || []).length });
+            saveMeta();
+        }
+        delete draft.truths[id]; return render();
+    }
+    if (b.hasAttribute('data-add')) { draft = readForm(); let n = 1; while (draft.truths['s' + n] || m.gone.some(g => g.id === 's' + n)) n++; draft.truths['s' + n] = { text: '', clues: [], revealed: false }; return render(); }
     if (b.matches('.lk-reset')) {
         if (!confirm('Reset the scene, relationships, secrets and edits for this chat? Whatever the AI notes from now on still counts.')) return;
         const chat = ctx().chat || [];
-        m.edits = [{ key: msgKey(chat[chat.length - 1]), state: empty() }]; m.dismissed = []; m.twist = ''; saveMeta();
+        m.edits = [{ key: msgKey(chat[chat.length - 1]), state: empty() }]; m.dismissed = []; m.gone = []; m.twist = ''; saveMeta();
         draft = null; toastr.success('Memory reset'); render(); return renderBar();
     }
     if (b.matches('.lk-save')) {
