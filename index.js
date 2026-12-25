@@ -16,20 +16,8 @@ const DEFAULT_BANS = [
     'something he couldn\'t name', 'something she couldn\'t name', 'the weight of', 'it wasn\'t', 'not unkindly',
 ];
 
-const TWISTS = [
-    'something {{char}} has been hiding slips out by accident',
-    'an old injury, illness or exhaustion catches up with {{char}} at the worst moment',
-    '{{char}} gets news that changes their plans for the rest of the day',
-    '{{char}} makes a small, petty, very human mistake',
-    '{{char}} acts on a decision they had been putting off',
-    'a lie someone told earlier stops holding up',
-    'money, a debt or a favour owed comes up',
-    '{{char}} notices something about {{user}} that doesn\'t add up',
-    'a practical problem: something breaks, runs out or goes missing',
-    '{{char}} remembers something from their past that changes how they act right now',
-    '{{char}} gets jealous or territorial over something small, and handles it badly',
-    '{{char}} says the true thing they meant to keep to themselves',
-];
+// Random event: the AI comes up with it from the chat itself.
+const TWIST = 'something unexpected happens in this reply, and you decide what it is from what is already in this chat: these people, this place, loose ends, things mentioned in passing, people offscreen. It can be big or small, funny, tense, sad or ordinary, whatever fits best right now. Make it specific to this story, never a stock plot beat, and different from any surprise that already happened earlier in the chat';
 
 const DEFAULTS = {
     on: true,
@@ -352,7 +340,8 @@ async function undo(id) {
     try { c.updateMessageBlock(id, msg); } catch { /* */ }
     await c.saveChat(); toastr.success('Undone'); refresh();
 }
-const pickTwist = () => TWISTS[Math.floor(Math.random() * TWISTS.length)];
+const pickTwist = () => TWIST;
+const twistLabel = t => t === TWIST ? 'a surprise the AI picks from the chat' : sub(t);
 
 /* ---------------- screen ---------------- */
 const esc = t => String(t ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -387,9 +376,9 @@ function render() {
       <label>When the bot writes for you<select data-f="guard"><option value="stop">Cut the reply there</option><option value="cut">Remove just those lines</option><option value="warn">Just warn me</option><option value="off">Off</option></select></label>
       <label>Other names for your character <small>comma-separated</small><input class="lk-in-f" data-f="aliases" value="${esc(s.aliases)}"></label></details>
     <details><summary>Twist</summary>
-      <p class="lk-hint">${m.twist ? `Next reply: <b>${esc(sub(m.twist))}</b>` : 'None queued.'}</p>
-      <div class="lk-btns"><button type="button" class="lk-chip" data-twist>Roll one for the next reply</button>${m.twist ? '<button type="button" class="lk-chip" data-untwist>Remove</button>' : ''}</div>
-      <label>Roll one automatically every <select data-f="twistEvery"><option value="0">never</option><option value="5">5 replies</option><option value="10">10 replies</option><option value="20">20 replies</option></select></label></details>
+      <p class="lk-hint">${m.twist ? `Next reply: <b>${esc(twistLabel(m.twist))}</b>` : 'None queued.'}</p>
+      <div class="lk-btns"><button type="button" class="lk-chip" data-twist>Surprise in the next reply</button>${m.twist ? '<button type="button" class="lk-chip" data-untwist>Remove</button>' : ''}</div>
+      <label>Add one automatically every <select data-f="twistEvery"><option value="0">never</option><option value="5">5 replies</option><option value="10">10 replies</option><option value="20">20 replies</option></select></label></details>
     <button type="button" class="lk-save">Save</button>
     <button type="button" class="lk-chip lk-reset">Reset this chat's memory</button>
     <button type="button" class="lk-chip lk-see">See what goes to the AI</button><pre class="lk-pre" hidden></pre>
@@ -466,7 +455,7 @@ function renderBar() {
         sec('👕', 'outfits', Object.keys(st.wear).length && `<ul>${lines(st.wear, ': ')}</ul>`),
         sec('💞', 'relationships', Object.keys(st.rel).length && `<ul>${lines(st.rel, '<br>')}</ul>`),
         sec('🤫', 'secrets', hidden.length && `<details><summary>${hidden.length} kept · tap to see</summary><ul>${hidden.map(t => `<li>${esc(t.text)}</li>`).join('')}</ul></details>`),
-        sec('🎲', 'queued twist', m.twist && `<p>${esc(sub(m.twist))}</p>`),
+        sec('🎲', 'queued twist', m.twist && `<p>${esc(twistLabel(m.twist))}</p>`),
     ].join('');
     bar.querySelector('.lkb-body').innerHTML = body || '<p class="lkb-empty">Nothing noted yet. It shows up after the bot\'s next reply.</p>';
 }
