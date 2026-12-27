@@ -47,6 +47,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:#d9c4cd;bac
 <label>Preset (.json)<input type="file" id="fPreset" accept=".json,application/json"></label>
 <label>ou escolher um preset salvo<select id="presetPick"><option value="">—</option></select></label>
 <button id="ghPreset" style="width:100%;margin-top:8px">ou carregar o afterhours do GitHub</button>
+<details><summary style="cursor:pointer;font-size:13px">ou colar o preset (.json) aqui</summary><textarea id="presetPaste" rows="3"></textarea><button id="presetPasteBtn" style="width:100%;margin-top:8px">carregar o preset colado</button></details>
 <label>Chat exportado do ST (.jsonl)<input type="file" id="fChat" accept=".jsonl,.json,text/plain"></label>
 <button id="clearChat" style="width:100%;margin-top:8px">começar chat vazio</button>
 <details><summary style="cursor:pointer;font-size:13px">ou colar o .jsonl aqui</summary><textarea id="chatPaste" rows="3"></textarea></details>
@@ -92,6 +93,7 @@ for (const k of ['card', 'persona', 'cname', 'uname', 'extra', 'lkText']) { cons
 
 // ---------- preset ----------
 $('fPreset').addEventListener('change', async e => { const f = e.target.files[0]; if (f) loadPreset(await f.text()); });
+$('presetPasteBtn').addEventListener('click', () => { const t = $('presetPaste').value.trim(); if (t) loadPreset(t); });
 $('ghPreset').addEventListener('click', async () => {
   try { let r = await fetch('https://api.github.com/repos/canibalis/lckyones/contents/preset/afterhours.json?ref=main', { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-store' }); if (!r.ok) r = await fetch('https://raw.githubusercontent.com/canibalis/lckyones/main/preset/afterhours.json?t=' + Date.now()); loadPreset(await r.text()); }
   catch { $('toggles').innerHTML = '<p class="err">Não consegui baixar do GitHub.</p>'; }
@@ -221,7 +223,8 @@ function macros(t, vars) {
   let s = String(t ?? ''), prev;
   do {
     prev = s;
-    s = s.replace(/\{\{char\}\}/gi, C).replace(/\{\{user\}\}/gi, U).replace(/\{\{\s*\/\/[\s\S]*?\}\}/g, '')
+    s = s.replace(/\{\{roll[: ]+(\d*)d(\d+)\s*([+-]\s*\d+)?\}\}/gi, (_, n, f, m) => { let t = 0; for (let i = 0; i < (+n || 1); i++) t += 1 + Math.floor(Math.random() * +f); return String(t + (m ? +m.replace(/\s/g, '') : 0)); })
+      .replace(/\{\{char\}\}/gi, C).replace(/\{\{user\}\}/gi, U).replace(/\{\{\s*\/\/[\s\S]*?\}\}/g, '')
       .replace(/\{\{group\}\}/gi, C).replace(/\{\{lastUserMessage\}\}/gi, () => lastUser())
       .replace(/\{\{set(?:global)?var::([^:}]+)::([\s\S]*?)\}\}/gi, (_, k, v) => { vars[k.trim()] = v.trim(); return ''; })
       .replace(/\{\{get(?:global)?var::([^}]+)\}\}/gi, (_, k) => vars[k.trim()] ?? '')

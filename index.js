@@ -56,7 +56,7 @@ function M() {
     const md = ctx().chatMetadata;
     if (!md) return { edits: [], dismissed: [], gone: [], twist: '', bans: '' };
     const m = md[KEY] ??= {};
-    m.edits ??= []; m.dismissed ??= []; m.gone ??= []; m.twist ??= ''; m.sinceTwist ??= 0; m.bans ??= '';
+    m.edits ??= []; m.dismissed ??= []; m.gone ??= []; if (m.lockAt === undefined) m.lockAt = null; m.twist ??= ''; m.sinceTwist ??= 0; m.bans ??= '';
     return m;
 }
 const save = () => ctx().saveSettingsDebounced();
@@ -92,8 +92,12 @@ function stateAt(upTo) {
     if (byKey.has('start')) st = structuredClone(byKey.get('start').state);
     for (let i = 0; i <= end; i++) {
         const msg = chat[i]; if (!msg) continue;
+        const before = new Set(Object.keys(st.truths));
         if (!msg.is_user && !msg.is_system) for (const b of blocksOf(msg.mes)) applyLines(st, b);
-        const ed = byKey.get(msgKey(msg));
+        // after the user deleted secrets or reset, the AI can't add new ones until they allow it again
+        if (M().lockAt != null && i >= M().lockAt) for (const id of Object.keys(st.truths)) if (!before.has(id)) delete st.truths[id];
+        // edits are tied to the message's position, so swiping or regenerating that message doesn't undo them
+        const ed = byKey.get('i:' + i) || byKey.get(msgKey(msg));
         if (ed) st = structuredClone(ed.state);
         dropGone(st, i);
     }
@@ -221,6 +225,7 @@ function promptText() {
         const open = t.filter(([, x]) => !x.revealed), known = t.filter(([, x]) => x.revealed);
         let txt = `<hidden_truths>\nSecrets about the world and side characters, never about {{user}}'s own backstory or motives. Keep them consistent. Don't reveal one until the story has earned it; plant small clues instead, without pointing at them.`;
         if (open.length) txt += '\n' + open.map(([id, x]) => `- [${id}] ${x.text}${x.clues.length ? ` (clues already planted: ${x.clues.join('; ')})` : ''}`).join('\n');
+        else if (M().lockAt != null) txt += '\nNone right now, and don\'t make any up.';
         else if (M().gone.length) txt += '\nNone right now. Only add a new one if the story clearly calls for it.';
         else txt += '\nNone yet: create two or three that fit this story.';
         if (M().gone.length) txt += '\nThe user threw these out. Never bring them back, as a secret or in the story: ' + M().gone.map(g => g.orig || g.text).join('; ');
@@ -240,7 +245,7 @@ function promptText() {
     const fmt = [];
     if (s.state) fmt.push('place: <where>', 'date: <weekday, day month>', 'time: <clock time>', 'present: <who is physically there>', 'wear <Name>: <what they have on>');
     if (s.rel) fmt.push('rel <Name> > <Name>: <how the first sees the second now, a few words>');
-    if (s.truths) fmt.push('secret <short-id>: <new hidden truth>', 'clue <short-id>: <clue planted in this reply>', 'reveal <short-id>');
+    if (s.truths) fmt.push(...(M().lockAt != null ? [] : ['secret <short-id>: <new hidden truth>']), 'clue <short-id>: <clue planted in this reply>', 'reveal <short-id>');
     if (fmt.length) parts.push(`<update_block>\nAfter the story, at the very end of your reply, add this hidden block with ONLY the lines that changed in this reply (skip unchanged ones). Time almost always moves, so the block is almost always needed; leave it out only if truly nothing changed:\n<!--lcky\n${fmt.join('\n')}\n-->\nInside the block, write arrows as a single \">\" and never write \"-->\" or \"<!--\". One line per fact, nothing else.\nNever mention the block in the story.\n</update_block>`);
     return parts.length ? sub(parts.join('\n\n')) : '';
 }
@@ -365,8 +370,9 @@ function render() {
     <details><summary>Relationships</summary>${sw('rel', 'Remember relationships', 'How each one sees the other, changing over time')}
       <label><small>one per line, Name > Name: how they see them</small><textarea class="lk-in-f" data-f="rel" rows="4">${esc(Object.entries(st.rel).map(([k, v]) => `${k}: ${v}`).join('\n'))}</textarea></label></details>
     <details><summary>Secrets (${truths.filter(([, x]) => !x.revealed).length})</summary>${sw('truths', 'Secrets notebook', 'Hidden truths with clues, never about your character')}
-      ${truths.length ? truths.map(([id, x]) => `<div class="lk-card${x.revealed ? ' lk-done' : ''}"><textarea class="lk-truth" data-id="${esc(id)}" rows="2">${esc(x.text)}</textarea>${x.clues.length ? `<small>Clues: ${esc(x.clues.join(' · '))}</small>` : ''}<div class="lk-btns"><button type="button" class="lk-chip" data-reveal="${esc(id)}">${x.revealed ? 'Hide again' : 'Already revealed'}</button><button type="button" class="lk-chip" data-drop="${esc(id)}">Delete</button></div></div>`).join('') : '<p class="lk-hint">None yet. The AI makes two or three in the next reply.</p>'}
-      <button type="button" class="lk-chip" data-add>Add secret</button></details>
+      ${truths.length ? truths.map(([id, x]) => `<div class="lk-card${x.revealed ? ' lk-done' : ''}"><textarea class="lk-truth" data-id="${esc(id)}" rows="2">${esc(x.text)}</textarea>${x.clues.length ? `<small>Clues: ${esc(x.clues.join(' · '))}</small>` : ''}<div class="lk-btns"><button type="button" class="lk-chip" data-reveal="${esc(id)}">${x.revealed ? 'Hide again' : 'Already revealed'}</button><button type="button" class="lk-chip" data-drop="${esc(id)}">Delete</button></div></div>`).join('') : (m.lockAt != null ? '<p class="lk-hint">None.</p>' : '<p class="lk-hint">None yet. The AI makes two or three in the next reply.</p>')}
+      <button type="button" class="lk-chip" data-add>Add secret</button>
+      ${m.lockAt != null ? '<p class="lk-hint">The AI can\'t add new secrets in this chat because you deleted or reset them. Only the ones you keep or add yourself count.</p><button type="button" class="lk-chip" data-unlock>Let the AI add secrets again</button>' : ''}</details>
     <details><summary>Banned phrases</summary>${sw('bans', 'Banned phrases', 'The fixed list + whatever the AI repeated in 3 or more of the last 20 replies')}
       <small>Learned in this chat (tap to allow again):</small><div class="lk-tags">${learned.length ? learned.map(g => `<button type="button" class="lk-tag" data-dismiss="${esc(g)}">${esc(g)} ×</button>`).join('') : '<span class="lk-hint">Nothing repeated yet.</span>'}</div>
       ${m.dismissed.length ? `<button type="button" class="lk-chip" data-undismiss>Ban ${m.dismissed.length} allowed again</button>` : ''}
@@ -416,21 +422,25 @@ async function onClick(e) {
         if (t) {
             m.gone = m.gone.filter(g => g.id !== id);
             m.gone.push({ id, text: norm(t.text), orig: t.text, at: (ctx().chat || []).length });
+            m.lockAt = (ctx().chat || []).length;
             saveMeta();
         }
         delete draft.truths[id]; return render();
     }
+    if (b.hasAttribute('data-unlock')) { draft = readForm(); m.lockAt = null; saveMeta(); return render(); }
     if (b.hasAttribute('data-add')) { draft = readForm(); let n = 1; while (draft.truths['s' + n] || m.gone.some(g => g.id === 's' + n)) n++; draft.truths['s' + n] = { text: '', clues: [], revealed: false }; return render(); }
     if (b.matches('.lk-reset')) {
         if (!confirm('Reset the scene, relationships, secrets and edits for this chat? Whatever the AI notes from now on still counts.')) return;
         const chat = ctx().chat || [];
-        m.edits = [{ key: msgKey(chat[chat.length - 1]), state: empty() }]; m.dismissed = []; m.gone = []; m.twist = ''; saveMeta();
+        const last = chat.length - 1;
+        for (const [id, t] of Object.entries(stateAt().truths)) if (t.text) { m.gone = m.gone.filter(g => g.id !== id); m.gone.push({ id, text: norm(t.text), orig: t.text, at: chat.length }); }
+        m.edits = [{ key: 'i:' + last, state: empty() }]; m.dismissed = []; m.twist = ''; m.lockAt = chat.length; saveMeta();
         draft = null; toastr.success('Memory reset'); render(); return renderBar();
     }
     if (b.matches('.lk-save')) {
         const st = readForm(); save();
         const chat = ctx().chat || [];
-        const key = msgKey(chat[chat.length - 1]);
+        const key = 'i:' + (chat.length - 1);
         m.edits = m.edits.filter(x => x.key && x.key !== key); m.edits.push({ key, state: st }); saveMeta();
         draft = null; toastr.success('Saved'); render(); renderBar();
     }
