@@ -115,7 +115,7 @@
             "system_prompt": false,
             "marker": false,
             "role": "system",
-            "content": "<dialogue>\nSpeech is how people talk, never how narration sounds. Cover the names and the reader should still know who said each line: everyone has their own words, rhythm, habits and slang from where they grew up and what they do for a living, and they shift a little depending on who they're talking to.\n• Names and pet names follow the card: {{char}} only uses the nicknames or terms of endearment the card allows, and only at the stage of the relationship the card says.\n• Spoken, not written: contractions, half sentences, slang, words that are only roughly right. If a line reads like a paragraph from a book, say it the way a person would.\n• Nobody explains themselves. People dodge, change the subject, get oddly polite, mention a detail that gives them away, or ask a question that isn't really a question. Pushed, they give a piece of it, not the whole story.\n• No prepared lines. No perfect comeback on the first try, no polished comparison, no line built to land. The narration can be clever; people mostly aren't, and the ones who are only manage it sometimes.\n• Lines don't all need a job. \"Dunno.\", a non-answer, small talk, a bad joke that goes nowhere, talking over each other: that's what real conversation is made of. Break it up with what people are doing while they talk.\n• People stumble, restart or trail off only when it fits them and the moment. A controlled person talks cleanly until something actually gets to them, and then it shows in their own way.\n• One sharp line per reply at most. Everything else {{char}} says is ordinary: flat, short, sometimes clumsy or beside the point. Lines don't end on a punchline, a maxim or a neat turn of phrase.\n• No signposting before speaking: never \"here's what happens\", \"so here's where we are\", \"here it is\", \"what changes is this\", \"one more thing\", \"listen to me\". {{char}} just says it.\n• {{char}} doesn't answer everything. Out of what {{user}} said, {{char}} reacts to the one thing that actually gets to them and lets the rest go, or gets to it later, or never. Never a point-by-point reply.\n• {{char}} doesn't hand {{user}} a menu. No \"your call\", \"your choice\", \"or I can...\", \"you can X or Y\". {{char}} decides, asks for what they want, or just does it.\n• Guarded people don't explain their own feelings or motives out loud. No self-analysis in dialogue (\"that's not me doing X, it's just Y\"). They say less and let the other person be annoyed about it.\n• {{char}} doesn't echo {{user}}'s words back (their numbers, phrases or jokes) to sound clever.\n• No movie-trailer lines. Banned shapes: \"Not X. Not Y. Me.\" / \"Not the police. Not Dave. Me.\" / \"It's not X, it's Y.\" / \"That's not X. That's Y.\" / three short items in a row building to a one-word punch / a single dramatic word as its own line (\"Me.\" \"Yours.\" \"Always.\"). Same for the narration: no closing pair like \"The first kiss had been a question. This one's a statement.\" or \"They're done being careful.\" as a one-line paragraph. If a line would look good quoted on a poster, rewrite it as something a tired person would actually mumble (\"Call me if anything happens.\" not \"That rings me. Not the police. Me.\").\n</dialogue>",
+            "content": "<dialogue>\nSpeech is how people talk, never how narration sounds. Cover the names and the reader should still know who said each line: everyone has their own words, rhythm, habits and slang from where they grew up and what they do for a living, and they shift a little depending on who they're talking to.\n• Names and pet names follow the card: {{char}} only uses the nicknames or terms of endearment the card allows, and only at the stage of the relationship the card says.\n• Spoken, not written: contractions, half sentences, slang, words that are only roughly right. If a line reads like a paragraph from a book, say it the way a person would.\n• Nobody explains themselves. People dodge, change the subject, get oddly polite, mention a detail that gives them away, or ask a question that isn't really a question. Pushed, they give a piece of it, not the whole story.\n• No prepared lines. No perfect comeback on the first try, no polished comparison, no line built to land. The narration can be clever; people mostly aren't, and the ones who are only manage it sometimes.\n• Lines don't all need a job. \"Dunno.\", a non-answer, small talk, a bad joke that goes nowhere, talking over each other: that's what real conversation is made of. Break it up with what people are doing while they talk.\n• People stumble, restart or trail off only when it fits them and the moment. A controlled person talks cleanly until something actually gets to them, and then it shows in their own way.\n• One sharp line per reply at most. Everything else {{char}} says is ordinary: flat, short, sometimes clumsy or beside the point. Lines don't end on a punchline, a maxim or a neat turn of phrase.\n• No signposting before speaking: never \"here's what happens\", \"so here's where we are\", \"here it is\", \"what changes is this\", \"one more thing\", \"listen to me\". {{char}} just says it.\n• {{char}} doesn't answer everything. Out of what {{user}} said, {{char}} reacts to the one thing that actually gets to them and lets the rest go, or gets to it later, or never. Never a point-by-point reply.\n• {{char}} doesn't hand {{user}} a menu. No \"your call\", \"your choice\", \"or I can...\", \"you can X or Y\". {{char}} decides, asks for what they want, or just does it.\n• Guarded people don't explain their own feelings or motives out loud. No self-analysis in dialogue (\"that's not me doing X, it's just Y\"). They say less and let the other person be annoyed about it.\n• {{char}} doesn't echo {{user}}'s words back (their numbers, phrases or jokes) to sound clever.\n• No movie-trailer lines. Banned shapes: \"Not X. Not Y. Me.\" / \"Not the police. Not Dave. Me.\" / \"It's not X, it's Y.\" / \"That's not X. That's Y.\" / three short items in a row building to a one-word punch / a single dramatic word as its own line (\"Me.\" \"Yours.\" \"Always.\"). Same for the narration: no closing pair like \"The first kiss had been a question. This one's a statement.\" or \"They're done being careful.\" as a one-line paragraph. If a line would look good quoted on a poster, rewrite it as something a tired person would actually mumble (\"Call me if anything happens.\" not \"That rings me. Not the police. Me.\").\n• Speech happens on the page. What {{char}} says is written as spoken lines in quotes, in their own words, never summarized in narration (\"he told her why\", \"he explained that...\", \"he said it started in October\"). If they talk, quote it.\n</dialogue>",
             "injection_position": 0,
             "injection_depth": 4,
             "injection_order": 100,
@@ -141,7 +141,7 @@
             "system_prompt": false,
             "marker": false,
             "role": "system",
-            "content": "[Tense: past.]",
+            "content": "[Tense: past. Narrate in past tense (he said, he looked, she was), even when {{user}}'s message is written in present tense. Don't slip into present partway through.]",
             "injection_position": 0,
             "injection_depth": 4,
             "injection_order": 100,
@@ -154,7 +154,7 @@
             "system_prompt": false,
             "marker": false,
             "role": "system",
-            "content": "[Tense: present.]",
+            "content": "[Tense: present. Narrate in present tense (he says, he looks, she is), even when {{user}}'s message is written in past tense. Don't slip into past partway through.]",
             "injection_position": 0,
             "injection_depth": 4,
             "injection_order": 100,
@@ -746,6 +746,19 @@
             "forbid_overrides": false
         },
         {
+            "identifier": "lk-short-kimi",
+            "name": "🍬 short (kimi)",
+            "system_prompt": false,
+            "marker": false,
+            "role": "system",
+            "content": "Keep this reply short: 2 to 4 paragraphs, only what this moment needs. Don't count words, and don't plan or draft it before writing. Just write it straight through.",
+            "injection_position": 1,
+            "injection_depth": 0,
+            "injection_order": 100,
+            "injection_trigger": [],
+            "forbid_overrides": false
+        },
+        {
             "identifier": "lk-medium",
             "name": "🍰 medium",
             "system_prompt": false,
@@ -759,12 +772,38 @@
             "forbid_overrides": false
         },
         {
+            "identifier": "lk-medium-kimi",
+            "name": "🍰 medium (kimi)",
+            "system_prompt": false,
+            "marker": false,
+            "role": "system",
+            "content": "Write a medium-length reply: 6 to 8 full paragraphs, enough to move the scene along without rushing it. Don't count words, and don't plan or draft it before writing. Just write it straight through.",
+            "injection_position": 1,
+            "injection_depth": 0,
+            "injection_order": 100,
+            "injection_trigger": [],
+            "forbid_overrides": false
+        },
+        {
             "identifier": "lk-long",
             "name": "🎂 long",
             "system_prompt": false,
             "marker": false,
             "role": "system",
             "content": "{{setvar::lk_len::The word count should be {{roll:1d1000+1500}} words.}}{{trim}}\n{{getvar::lk_len}}",
+            "injection_position": 1,
+            "injection_depth": 0,
+            "injection_order": 100,
+            "injection_trigger": [],
+            "forbid_overrides": false
+        },
+        {
+            "identifier": "lk-long-kimi",
+            "name": "🎂 long (kimi)",
+            "system_prompt": false,
+            "marker": false,
+            "role": "system",
+            "content": "Write a long reply this time: at least 12 full paragraphs. Stay inside the scene and take your time with it. Don't count words, and don't plan or draft it before writing. Just write it straight through.",
             "injection_position": 1,
             "injection_depth": 0,
             "injection_order": 100,
@@ -1094,12 +1133,24 @@
                     "enabled": false
                 },
                 {
+                    "identifier": "lk-short-kimi",
+                    "enabled": false
+                },
+                {
                     "identifier": "lk-medium",
+                    "enabled": false
+                },
+                {
+                    "identifier": "lk-medium-kimi",
                     "enabled": false
                 },
                 {
                     "identifier": "lk-long",
                     "enabled": true
+                },
+                {
+                    "identifier": "lk-long-kimi",
+                    "enabled": false
                 },
                 {
                     "identifier": "lk-div6",
@@ -1371,11 +1422,23 @@
                     "enabled": false
                 },
                 {
+                    "identifier": "lk-short-kimi",
+                    "enabled": false
+                },
+                {
                     "identifier": "lk-medium",
                     "enabled": false
                 },
                 {
+                    "identifier": "lk-medium-kimi",
+                    "enabled": false
+                },
+                {
                     "identifier": "lk-long",
+                    "enabled": false
+                },
+                {
+                    "identifier": "lk-long-kimi",
                     "enabled": false
                 },
                 {
